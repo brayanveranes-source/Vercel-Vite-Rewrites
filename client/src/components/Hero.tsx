@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import heroImage from "@assets/generated_images/3d_illustration_of_financial_growth_and_savings.png";
+
+const heroImage = "https://res.cloudinary.com/djgyihakg/image/upload/v1765010364/image_h7zsbx.jpg";
 
 export default function Hero() {
   const scrollToSection = (id: string) => {

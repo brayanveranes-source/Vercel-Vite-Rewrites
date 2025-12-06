@@ -19,7 +19,7 @@ const courses = [
   {
     title: "Inversión desde cero",
     description: "Instrumentos, riesgo y diversificación.",
-    price: "€49",
+    price: "Gratis",
     features: [
       "Acciones y ETFs",
       "Fondos indexados",
@@ -32,7 +32,7 @@ const courses = [
   {
     title: "Crédito y deuda responsable",
     description: "Cómo usar crédito sin afectar tu futuro.",
-    price: "€29",
+    price: "Gratis",
     features: [
       "Tipos de crédito",
       "Gestión de deudas",

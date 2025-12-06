@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres."),
@@ -29,6 +29,7 @@ interface ContactProps {
 
 export default function Contact({ defaultInterest }: ContactProps) {
   const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,19 +48,43 @@ export default function Contact({ defaultInterest }: ContactProps) {
     }
   }, [defaultInterest, form]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
     
-    // In mockup mode, we simulate the email sending
-    toast({
-      title: "Solicitud recibida",
-      description: `En un entorno real, este mensaje se enviaría a brayanveranes@gmail.com con los datos de ${values.name}.`,
-    });
-    
-    // Simulate network delay
-    setTimeout(() => {
-      form.reset();
-    }, 1000);
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(values),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        toast({
+          title: "¡Mensaje enviado!",
+          description: "Nos pondremos en contacto contigo pronto.",
+        });
+        form.reset();
+      } else {
+        toast({
+          title: "Error",
+          description: data.message || "Hubo un problema al enviar el mensaje. Por favor, inténtalo de nuevo.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+      toast({
+        title: "Error de conexión",
+        description: "No se pudo enviar el mensaje. Verifica tu conexión a internet.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -104,7 +129,7 @@ export default function Contact({ defaultInterest }: ContactProps) {
                     <FormItem>
                       <FormLabel>Nombre</FormLabel>
                       <FormControl>
-                        <Input placeholder="Tu nombre" {...field} />
+                        <Input placeholder="Tu nombre" {...field} data-testid="input-name" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -118,7 +143,7 @@ export default function Contact({ defaultInterest }: ContactProps) {
                     <FormItem>
                       <FormLabel>Correo electrónico</FormLabel>
                       <FormControl>
-                        <Input placeholder="tucorreo@ejemplo.com" {...field} />
+                        <Input placeholder="tucorreo@ejemplo.com" {...field} data-testid="input-email" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -133,7 +158,7 @@ export default function Contact({ defaultInterest }: ContactProps) {
                       <FormLabel>¿Qué te interesa?</FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
-                          <SelectTrigger>
+                          <SelectTrigger data-testid="select-interest">
                             <SelectValue placeholder="Selecciona una opción" />
                           </SelectTrigger>
                         </FormControl>
@@ -159,6 +184,7 @@ export default function Contact({ defaultInterest }: ContactProps) {
                           placeholder="¿Tienes alguna pregunta específica?" 
                           className="resize-none" 
                           {...field} 
+                          data-testid="input-message"
                         />
                       </FormControl>
                       <FormMessage />
@@ -166,7 +192,15 @@ export default function Contact({ defaultInterest }: ContactProps) {
                   )}
                 />
 
-                <Button type="submit" className="w-full" size="lg">Enviar mensaje</Button>
+                <Button 
+                  type="submit" 
+                  className="w-full" 
+                  size="lg" 
+                  disabled={isSubmitting}
+                  data-testid="button-submit"
+                >
+                  {isSubmitting ? "Enviando..." : "Enviar mensaje"}
+                </Button>
               </form>
             </Form>
           </div>

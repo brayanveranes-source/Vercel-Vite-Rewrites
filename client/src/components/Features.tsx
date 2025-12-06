@@ -13,7 +13,8 @@ const courses = [
       "Herramientas de presupuesto",
       "Casos prácticos"
     ],
-    delay: 0
+    delay: 0,
+    value: "fundamentos"
   },
   {
     title: "Inversión desde cero",
@@ -25,7 +26,8 @@ const courses = [
       "Plan de inversión"
     ],
     highlight: true,
-    delay: 0.1
+    delay: 0.1,
+    value: "inversion"
   },
   {
     title: "Crédito y deuda responsable",
@@ -36,11 +38,25 @@ const courses = [
       "Gestión de deudas",
       "Mejora de score"
     ],
-    delay: 0.2
+    delay: 0.2,
+    value: "deuda"
   }
 ];
 
-export default function Features() {
+interface FeaturesProps {
+  onEnroll: (interest: string) => void;
+}
+
+export default function Features({ onEnroll }: FeaturesProps) {
+  const handleEnroll = (e: React.MouseEvent, value: string) => {
+    e.preventDefault();
+    onEnroll(value);
+    const element = document.querySelector("#contacto");
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <section id="cursos" className="section py-20 bg-secondary/30">
       <div className="container">
@@ -84,10 +100,8 @@ export default function Features() {
                 </CardContent>
                 <CardFooter className="flex items-center justify-between border-t pt-6">
                   <span className="text-2xl font-bold text-foreground">{course.price}</span>
-                  <Button variant={course.highlight ? "default" : "outline"} asChild>
-                    <a href="#contacto">
-                      Inscribirme <ArrowRight className="ml-2 h-4 w-4" />
-                    </a>
+                  <Button variant={course.highlight ? "default" : "outline"} onClick={(e) => handleEnroll(e, course.value)}>
+                    Inscribirme <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </CardFooter>
               </Card>

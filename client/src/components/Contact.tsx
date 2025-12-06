@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { useEffect } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, "El nombre debe tener al menos 2 caracteres."),
@@ -22,7 +23,11 @@ const formSchema = z.object({
   message: z.string().optional(),
 });
 
-export default function Contact() {
+interface ContactProps {
+  defaultInterest?: string;
+}
+
+export default function Contact({ defaultInterest }: ContactProps) {
   const { toast } = useToast();
   
   const form = useForm<z.infer<typeof formSchema>>({
@@ -35,13 +40,26 @@ export default function Contact() {
     },
   });
 
+  // Update the interest field when the prop changes (e.g., from a "Subscribe" button click)
+  useEffect(() => {
+    if (defaultInterest) {
+      form.setValue("interest", defaultInterest);
+    }
+  }, [defaultInterest, form]);
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
+    
+    // In mockup mode, we simulate the email sending
     toast({
-      title: "¡Mensaje enviado!",
-      description: "Nos pondremos en contacto contigo pronto.",
+      title: "Solicitud recibida",
+      description: `En un entorno real, este mensaje se enviaría a brayanveranes@gmail.com con los datos de ${values.name}.`,
     });
-    form.reset();
+    
+    // Simulate network delay
+    setTimeout(() => {
+      form.reset();
+    }, 1000);
   }
 
   return (
@@ -113,7 +131,7 @@ export default function Contact() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>¿Qué te interesa?</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Selecciona una opción" />
